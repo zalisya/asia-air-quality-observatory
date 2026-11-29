@@ -267,26 +267,39 @@ def filter_datasets(
     return clean_sub, city_sub
 
 
+SHORT_CLUSTER_LABELS = {
+    "Klaster 1: Risiko Kritis": "K1 · Kritis",
+    "Klaster 2: Risiko Sedang (Waspada)": "K2 · Waspada",
+    "Klaster 3: Relatif Aman": "K3 · Aman",
+}
+
+
 def build_city_bar(df_city: pd.DataFrame, color_mode: str):
-    """Build horizontal bar chart comparing US AQI across cities."""
-    df_sorted = df_city.sort_values("us_aqi_daily_max", ascending=True).copy()
+    """Build sleek horizontal bar chart comparing US AQI ordered Cluster 1 -> 2 -> 3 top-down."""
+    cluster_rank_map = {label: idx for idx, label in enumerate(CLUSTER_ORDER)}
+    df_sorted = df_city.copy()
+    df_sorted["cluster_rank"] = df_sorted["cluster_label"].map(cluster_rank_map).fillna(99)
+    # Ascending cluster_rank=False puts Klaster 1 at the top of Plotly's horizontal bar y-axis
+    df_sorted = df_sorted.sort_values(["cluster_rank", "us_aqi_daily_max"], ascending=[False, True])
+    city_order = df_sorted["city_name"].tolist()
     if color_mode == "Standar Mutu AQI":
-        df_sorted["kategori_aqi"] = df_sorted["us_aqi_daily_max"].apply(
-            lambda x: "Tidak Sehat (>150)"
-            if x >= 150
-            else "Waspada (100–150)"
-            if x >= 100
-            else "Sedang / Baik (<100)"
+        df_sorted["label_warna"] = df_sorted["us_aqi_daily_max"].apply(
+            lambda x: "Kritis (>150)" if x >= 150 else "Waspada (100–150)" if x >= 100 else "Aman (<100)"
         )
-        color_col = "kategori_aqi"
         color_map = {
-            "Tidak Sehat (>150)": "#E15B64",
+            "Kritis (>150)": "#E15B64",
             "Waspada (100–150)": "#EE9B44",
-            "Sedang / Baik (<100)": "#56B490",
+            "Aman (<100)": "#56B490",
         }
+        cat_order = ["Kritis (>150)", "Waspada (100–150)", "Aman (<100)"]
     else:
-        color_col = "cluster_label"
-        color_map = CLUSTER_COLORS
+        df_sorted["label_warna"] = df_sorted["cluster_label"].map(SHORT_CLUSTER_LABELS)
+        color_map = {
+            "K1 · Kritis": "#E15B64",
+            "K2 · Waspada": "#EE9B44",
+            "K3 · Aman": "#56B490",
+        }
+        cat_order = ["K1 · Kritis", "K2 · Waspada", "K3 · Aman"]
 
     fig = px.bar(
         df_sorted,
@@ -294,72 +307,95 @@ def build_city_bar(df_city: pd.DataFrame, color_mode: str):
         y="city_name",
         orientation="h",
         text_auto=".0f",
-        color=color_col,
+        color="label_warna",
         color_discrete_map=color_map,
-        labels={"us_aqi_daily_max": "Rata-Rata US AQI", "city_name": ""},
-        hover_data={
-            "country_or_region": True,
-            "pm2_5_mean_ug_m3": ":.1f",
-            "pm10_mean_ug_m3": ":.1f",
-            "wind_speed_10m_max_kmh": ":.1f",
-        },
+        category_orders={"label_warna": cat_order, "city_name": city_order},
+        custom_data=["country_or_region", "pm2_5_mean_ug_m3", "pm10_mean_ug_m3", "wind_speed_10m_max_kmh"],
+        labels={"us_aqi_daily_max": "", "city_name": ""},
     )
-    fig.update_traces(marker_line_width=0, marker_cornerradius=5, textposition="outside", cliponaxis=False)
+    fig.update_traces(
+        marker_line_width=0,
+        marker_cornerradius=8,
+        textposition="outside",
+        textfont=dict(size=11, color="#475569"),
+        cliponaxis=False,
+        hovertemplate=(
+            "<b>%{y}</b> (%{customdata[0]})<br>"
+            "US AQI: <b>%{x:.1f}</b><br>"
+            "PM2.5: %{customdata[1]:.1f} µg/m³ · PM10: %{customdata[2]:.1f} µg/m³<br>"
+            "Angin: %{customdata[3]:.1f} km/h<extra></extra>"
+        ),
+    )
     max_x = float(df_sorted["us_aqi_daily_max"].max()) if not df_sorted.empty else 200.0
-    fig.update_layout(bargap=0.30, xaxis_range=[0, max_x * 1.15])
-    fig.add_vline(
-        x=100,
-        line_dash="dot",
-        line_color="#EE9B44",
-        line_width=1.3,
-        annotation_text="100",
-        annotation_position="top",
+    fig.add_vline(x=100, line_dash="dot", line_color="rgba(238, 155, 68, 0.75)", line_width=1.2)
+    fig.add_vline(x=150, line_dash="dot", line_color="rgba(225, 91, 100, 0.75)", line_width=1.2)
+    styled = style_plotly(fig, height=405, showlegend=True)
+    styled.update_layout(
+        bargap=0.34,
+        margin=dict(l=4, r=28, t=34, b=4),
+        legend=dict(orientation="h", y=1.09, x=0, xanchor="left", title="", font=dict(size=11, color="#475569")),
+        xaxis=dict(range=[0, max_x * 1.16], showgrid=True, gridcolor="#F1F5F9", tickfont=dict(size=11, color="#94A3B8")),
+        yaxis=dict(
+            showgrid=False,
+            tickfont=dict(size=11.5, color="#334155"),
+            categoryorder="array",
+            categoryarray=city_order,
+        ),
     )
-    fig.add_vline(
-        x=150,
-        line_dash="dot",
-        line_color="#E15B64",
-        line_width=1.3,
-        annotation_text="150",
-        annotation_position="top",
-    )
-    return style_plotly(fig, height=420, showlegend=True)
+    return styled
 
 
 def build_asia_map(df_city: pd.DataFrame):
-    """Build regional scatter geo map of the 18 Asian metropolitan centers."""
+    """Build clean regional scatter geo map of the 18 Asian metropolitan centers."""
+    df_map = df_city.copy()
+    df_map["cluster_short"] = df_map["cluster_label"].map(SHORT_CLUSTER_LABELS)
+    color_map = {
+        "K1 · Kritis": "#E15B64",
+        "K2 · Waspada": "#EE9B44",
+        "K3 · Aman": "#56B490",
+    }
     fig = px.scatter_geo(
-        df_city,
+        df_map,
         lat="latitude",
         lon="longitude",
-        color="cluster_label",
-        color_discrete_map=CLUSTER_COLORS,
+        color="cluster_short",
+        color_discrete_map=color_map,
+        category_orders={"cluster_short": ["K1 · Kritis", "K2 · Waspada", "K3 · Aman"]},
         size="pm2_5_mean_ug_m3",
         size_max=22,
-        hover_name="city_name",
-        hover_data={
-            "country_or_region": True,
-            "us_aqi_daily_max": ":.1f",
-            "pm2_5_mean_ug_m3": ":.1f",
-            "latitude": False,
-            "longitude": False,
-        },
+        custom_data=["city_name", "country_or_region", "us_aqi_daily_max", "pm2_5_mean_ug_m3", "wind_speed_10m_max_kmh"],
         scope="asia",
+        projection="natural earth",
     )
-    fig.update_traces(marker=dict(line=dict(width=1.4, color="#FFFFFF"), opacity=0.92))
+    fig.update_traces(
+        marker=dict(line=dict(width=1.8, color="#FFFFFF"), opacity=0.90, sizemin=7),
+        hovertemplate=(
+            "<b>%{customdata[0]}</b> (%{customdata[1]})<br>"
+            "US AQI: <b>%{customdata[2]:.1f}</b> · PM2.5: %{customdata[3]:.1f} µg/m³<br>"
+            "Kecepatan Angin: %{customdata[4]:.1f} km/h<extra></extra>"
+        ),
+    )
     fig.update_geos(
+        bgcolor="rgba(0,0,0,0)",
         showland=True,
-        landcolor="#EEF2F6",
+        landcolor="#E9EFF6",
         showocean=True,
         oceancolor="#F8FAFC",
         showcountries=True,
-        countrycolor="#D6DFEB",
+        countrycolor="#FFFFFF",
+        countrywidth=0.9,
+        showcoastlines=True,
+        coastlinecolor="#DCE5F0",
+        coastlinewidth=0.7,
         showframe=False,
-        lataxis_range=[-12, 46],
-        lonaxis_range=[66, 146],
+        lataxis_range=[-11, 47],
+        lonaxis_range=[65, 146],
     )
-    styled = style_plotly(fig, height=420, showlegend=True)
-    styled.update_layout(margin=dict(l=0, r=0, t=34, b=8))
+    styled = style_plotly(fig, height=405, showlegend=True)
+    styled.update_layout(
+        margin=dict(l=0, r=0, t=34, b=4),
+        legend=dict(orientation="h", y=1.09, x=0, xanchor="left", title="", font=dict(size=11, color="#475569")),
+    )
     return styled
 
 
@@ -382,16 +418,31 @@ def build_monthly_trend(df_clean: pd.DataFrame):
     return style_plotly(fig, height=380, showlegend=True)
 
 
-def build_kpi_sparkline(values: list[float], kind: str = "spline") -> go.Figure:
-    """Build a transparent, smooth white sparkline with zero background box or axes."""
-    vals = values or [0.0, 0.0]
+def last_monthly_series(df: pd.DataFrame, limit: int = 12) -> tuple[list[str], list[float]]:
+    """Return last N (year_month, mean AQI) pairs for KPI sparklines."""
+    s = df.groupby("year_month")["us_aqi_daily_max"].mean().sort_index().tail(limit)
+    return s.index.astype(str).tolist(), s.round(1).tolist()
+
+
+def build_kpi_sparkline(
+    labels: list[str],
+    values: list[float],
+    hover_label: str,
+    unit: str,
+    kind: str = "spline",
+) -> go.Figure:
+    """Build a transparent, smooth white sparkline with informative hover popups."""
+    xs = labels or ["-"]
+    vals = values or [0.0]
     fig = go.Figure()
     if kind == "bar":
         fig.add_trace(
             go.Bar(
+                x=xs,
                 y=vals,
-                marker=dict(color="rgba(255,255,255,0.72)", cornerradius=6),
+                marker=dict(color="rgba(255,255,255,0.75)", cornerradius=6),
                 width=0.45,
+                hovertemplate=f"<b>%{{x}}</b><br>{hover_label}: %{{y:,}} {unit}<extra></extra>",
             )
         )
         y_range = [0, max(vals) * 1.15 if max(vals) > 0 else 1]
@@ -400,22 +451,31 @@ def build_kpi_sparkline(values: list[float], kind: str = "spline") -> go.Figure:
         pad = (hi - lo) * 0.25 if hi > lo else max(hi * 0.1, 1.0)
         fig.add_trace(
             go.Scatter(
+                x=xs,
                 y=vals,
-                mode="lines",
+                mode="lines+markers",
                 line=dict(color="rgba(255,255,255,0.92)", width=2.2, shape="spline", smoothing=1.15),
+                marker=dict(size=6, color="rgba(255,255,255,0.0)", line=dict(width=0)),
                 fill="tozeroy",
                 fillcolor="rgba(255,255,255,0.16)",
+                hovertemplate=f"<b>%{{x}}</b><br>{hover_label}: %{{y:.1f}} {unit}<extra></extra>",
             )
         )
         y_range = [lo - pad, hi + pad]
 
     fig.update_layout(
-        height=46,
+        height=54,
         margin=dict(l=0, r=0, t=4, b=0),
         paper_bgcolor="rgba(0,0,0,0)",
         plot_bgcolor="rgba(0,0,0,0)",
         showlegend=False,
-        xaxis=dict(visible=False, fixedrange=True),
+        hovermode="x",
+        hoverlabel=dict(
+            bgcolor="#18202C",
+            bordercolor="rgba(255,255,255,0.22)",
+            font=dict(family="Plus Jakarta Sans, sans-serif", size=12, color="#FFFFFF"),
+        ),
+        xaxis=dict(visible=False, fixedrange=True, type="category"),
         yaxis=dict(visible=False, fixedrange=True, range=y_range),
     )
     return fig
@@ -506,32 +566,20 @@ def render_overview(df_clean: pd.DataFrame, df_city: pd.DataFrame) -> None:
             st.warning("Tidak ada data yang cocok dengan filter yang dipilih.")
             return
 
-        monthly_avg = (
-            filtered_clean.groupby("year_month")["us_aqi_daily_max"].mean().sort_index().tolist()[-12:]
-        )
+        avg_x, avg_y = last_monthly_series(filtered_clean)
         top_city = filtered_city.sort_values("us_aqi_daily_max", ascending=False).iloc[0]
         best_city = filtered_city.sort_values("us_aqi_daily_max", ascending=True).iloc[0]
 
-        top_series = (
-            filtered_clean[filtered_clean["city_name"] == top_city["city_name"]]
-            .groupby("year_month")["us_aqi_daily_max"]
-            .mean()
-            .sort_index()
-            .tolist()[-12:]
-        )
-        best_series = (
-            filtered_clean[filtered_clean["city_name"] == best_city["city_name"]]
-            .groupby("year_month")["us_aqi_daily_max"]
-            .mean()
-            .sort_index()
-            .tolist()[-12:]
-        )
-        yearly_counts = filtered_clean.groupby("year").size().sort_index().tolist()
+        top_x, top_y = last_monthly_series(filtered_clean[filtered_clean["city_name"] == top_city["city_name"]])
+        best_x, best_y = last_monthly_series(filtered_clean[filtered_clean["city_name"] == best_city["city_name"]])
+        yearly_s = filtered_clean.groupby("year").size().sort_index()
+        yr_x = [f"Tahun {y}" for y in yearly_s.index.tolist()]
+        yr_y = yearly_s.tolist()
 
         with st.container(key="kpi_row"):
             k1, k2, k3, k4 = st.columns(4, gap="small")
             avg_aqi = filtered_clean["us_aqi_daily_max"].mean()
-            spark_cfg = {"displayModeBar": False, "staticPlot": True}
+            spark_cfg = {"displayModeBar": False}
 
             with k1:
                 with st.container(border=True, key="kpi_1"):
@@ -542,7 +590,12 @@ def render_overview(df_clean: pd.DataFrame, df_city: pd.DataFrame) -> None:
                         delta_color="off",
                         delta_arrow="off",
                     )
-                    st.plotly_chart(build_kpi_sparkline(monthly_avg, "spline"), width="stretch", theme=None, config=spark_cfg)
+                    st.plotly_chart(
+                        build_kpi_sparkline(avg_x, avg_y, "Rata-Rata", "US AQI", "spline"),
+                        width="stretch",
+                        theme=None,
+                        config=spark_cfg,
+                    )
 
             with k2:
                 with st.container(border=True, key="kpi_2"):
@@ -553,7 +606,12 @@ def render_overview(df_clean: pd.DataFrame, df_city: pd.DataFrame) -> None:
                         delta_color="off",
                         delta_arrow="off",
                     )
-                    st.plotly_chart(build_kpi_sparkline(top_series, "spline"), width="stretch", theme=None, config=spark_cfg)
+                    st.plotly_chart(
+                        build_kpi_sparkline(top_x, top_y, top_city["city_name"], "US AQI", "spline"),
+                        width="stretch",
+                        theme=None,
+                        config=spark_cfg,
+                    )
 
             with k3:
                 with st.container(border=True, key="kpi_3"):
@@ -564,7 +622,12 @@ def render_overview(df_clean: pd.DataFrame, df_city: pd.DataFrame) -> None:
                         delta_color="off",
                         delta_arrow="off",
                     )
-                    st.plotly_chart(build_kpi_sparkline(best_series, "spline"), width="stretch", theme=None, config=spark_cfg)
+                    st.plotly_chart(
+                        build_kpi_sparkline(best_x, best_y, best_city["city_name"], "US AQI", "spline"),
+                        width="stretch",
+                        theme=None,
+                        config=spark_cfg,
+                    )
 
             with k4:
                 with st.container(border=True, key="kpi_4"):
@@ -575,20 +638,26 @@ def render_overview(df_clean: pd.DataFrame, df_city: pd.DataFrame) -> None:
                         delta_color="off",
                         delta_arrow="off",
                     )
-                    st.plotly_chart(build_kpi_sparkline(yearly_counts, "bar"), width="stretch", theme=None, config=spark_cfg)
+                    st.plotly_chart(
+                        build_kpi_sparkline(yr_x, yr_y, "Observasi", "hari", "bar"),
+                        width="stretch",
+                        theme=None,
+                        config=spark_cfg,
+                    )
 
         c_bar, c_map = st.columns([1.05, 1.0], gap="medium")
+        chart_cfg = {"displayModeBar": False}
         with c_bar:
-            with st.container(border=True, key="card_bar", height=540):
+            with st.container(border=True, key="card_bar", height=535):
                 st.subheader("Perbandingan Kualitas Udara Kota")
-                st.caption("Rata-rata US AQI vs ambang batas 100 (Waspada) & 150 (Tidak Sehat)")
-                st.plotly_chart(build_city_bar(filtered_city, color_mode), width="stretch")
+                st.caption("Rata-rata US AQI vs batas 100 (Waspada) & 150 (Kritis)")
+                st.plotly_chart(build_city_bar(filtered_city, color_mode), width="stretch", theme=None, config=chart_cfg)
 
         with c_map:
-            with st.container(border=True, key="card_map", height=540):
+            with st.container(border=True, key="card_map", height=535):
                 st.subheader("Sebaran Regional Kota Asia")
                 st.caption("Ukuran titik merepresentasikan konsentrasi PM2.5 (µg/m³)")
-                st.plotly_chart(build_asia_map(filtered_city), width="stretch")
+                st.plotly_chart(build_asia_map(filtered_city), width="stretch", theme=None, config=chart_cfg)
 
         c_notes, c_table = st.columns([1.0, 1.15], gap="medium")
         with c_notes:
