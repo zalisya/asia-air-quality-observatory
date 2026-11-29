@@ -1030,7 +1030,7 @@ def main() -> None:
     df_clean, df_city = load_data()
 
     with st.sidebar:
-        st.title("🌏 AtmosphereIQ")
+        st.title("AtmosphereIQ")
         st.caption("Regional Asia Air Quality Observatory")
         st.divider()
         page = st.radio(
