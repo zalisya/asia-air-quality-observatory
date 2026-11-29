@@ -401,8 +401,17 @@ with col_left:
         </div>
         """, unsafe_allow_html=True)
 
-        st.caption("Penjelasan Penempatan Klaster: K-Means menggunakan 8 fitur multidimensi. Singapura (AQI 71.9) masuk Klaster 2 karena faktor meteorologi tropis (suhu 26.7°C, curah hujan tinggi 8.8 mm) serupa dengan kota Asia Tenggara lainnya, bukan semata-mata nilai AQI tunggal.")
-
+        st.markdown("""
+                <div style="font-size: 11.5px; color: #475569; line-height: 1.55; margin-top: 10px; border-top: 1px solid #F1F5F9; padding-top: 8px;">
+                    <div style="font-weight: 700; color: #0F172A; margin-bottom: 4px;">Interpretasi & Temuan Kunci Segmentasi Klaster:</div>
+                    <ul style="margin: 0; padding-left: 16px; margin-bottom: 2px;">
+                        <li><b style="color: #991B1B;">Rezim Polusi Kritis (Klaster 1):</b> New Delhi, Beijing, dan Jakarta menghadapi krisis partikulat ganda (PM2.5: 73.1 & PM10: 118.3 µg/m³) yang diperparah kecepatan angin lambat (14.0 km/h) serta fenomena inversi suhu saat musim dingin.</li>
+                        <li><b style="color: #B45309;">Rezim Tropis & Deposisi Basah (Klaster 2):</b> Kota-kota ekuator Asia Tenggara dan Asia Selatan menunjukkan tingkat presipitasi tertinggi (6.1 mm) yang berfungsi sebagai mekanisme pencucian alami (<i>wet deposition</i>), menjaga AQI moderat meski aktivitas industri dan transportasi padat.</li>
+                        <li><b style="color: #0F766E;">Rezim Sirkulasi Maritim (Klaster 3):</b> Kota pesisir Asia Timur mempertahankan kualitas udara relatif aman berkat ventilasi angin oseanik terkuat (17.0 km/h) yang secara efektif membilas akumulasi polutan dari wilayah daratan perkotaan.</li>
+                    </ul>
+                </div>
+                """, unsafe_allow_html=True)
+        
 # --- KOLOM KANAN ---
 with col_right:
     # KOTAK 3: DINAMIKA TREN BULANAN
