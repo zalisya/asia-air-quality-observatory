@@ -3,28 +3,30 @@ import pandas as pd
 import plotly.express as px
 
 # -----------------------------------------------------------------------------
-# 1. KONFIGURASI HALAMAN & TEMA ENTERPRISE
+# 1. KONFIGURASI HALAMAN & TEMA TASTE SKILL (ATMOSPHERIC OBSERVATORY)
 # -----------------------------------------------------------------------------
 st.set_page_config(
-    page_title="Regional Asia Air Quality Observatory",
+    page_title="Regional Asia Air Quality Observatory (2023–2026)",
     layout="wide",
     initial_sidebar_state="collapsed"
 )
 
-# Custom CSS: Mengatur tema terang, border kartu rapi, styling tabel kustom
+# Custom CSS: Mengatur tema Taste Skill Dark-Neutral, Tipografi IBM Plex, dan visual konsisten
 st.markdown("""
 <style>
+    @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+
     /* Latar Belakang & Tipografi Utama */
     .stApp {
-        background-color: #F8FAFC;
-        color: #0F172A;
-        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+        background-color: #0A0D14 !important;
+        color: #E9EDF3 !important;
+        font-family: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, sans-serif !important;
     }
 
     /* Hilangkan padding berlebih bawaan Streamlit */
     .block-container {
         padding-top: 1rem !important;
-        padding-bottom: 1.5rem !important;
+        padding-bottom: 2rem !important;
         padding-left: 2rem !important;
         padding-right: 2rem !important;
         max-width: 1720px !important;
@@ -35,91 +37,116 @@ st.markdown("""
     footer { visibility: hidden; height: 0px; }
     #MainMenu { visibility: hidden; height: 0px; }
 
-    /* Gaya Kotak Pembatas / Kartu Putih */
+    /* Gaya Kotak Pembatas / Kartu Taste Skill */
     div[data-testid="stVerticalBlock"] > div[data-testid="stVerticalBlockBorderWrapper"] {
-        background-color: #FFFFFF !important;
-        border: 1px solid #E2E8F0 !important;
-        border-radius: 8px !important;
-        box-shadow: 0 1px 3px 0 rgba(15, 23, 42, 0.04) !important;
-        padding: 14px 16px !important;
+        background-color: #131824 !important;
+        border: 1px solid rgba(255, 255, 255, 0.08) !important;
+        border-radius: 12px !important;
+        box-shadow: 0 8px 24px -4px rgba(0, 0, 0, 0.45) !important;
+        padding: 16px 18px !important;
+    }
+
+    /* Input & Selectbox Styling */
+    div[data-baseweb="select"] > div {
+        background-color: #161C27 !important;
+        border-color: rgba(255, 255, 255, 0.12) !important;
+        color: #E9EDF3 !important;
+        border-radius: 6px !important;
+        font-family: "IBM Plex Mono", monospace !important;
+        font-size: 13px !important;
+    }
+    input[data-testid="stTextInput"] {
+        background-color: #161C27 !important;
+        color: #E9EDF3 !important;
+        border: 1px solid rgba(255, 255, 255, 0.12) !important;
+        border-radius: 6px !important;
+        font-family: "IBM Plex Mono", monospace !important;
+        font-size: 13px !important;
     }
 
     /* Judul & Subjudul Kartu */
     .card-title {
         font-size: 14px;
-        font-weight: 700;
-        color: #0F172A;
-        margin-bottom: 2px;
+        font-weight: 600;
+        color: #E9EDF3;
+        margin-bottom: 3px;
         letter-spacing: -0.2px;
+        font-family: "IBM Plex Sans", sans-serif;
     }
     .card-desc {
         font-size: 12px;
-        color: #64748B;
-        margin-bottom: 10px;
-        border-bottom: 1px solid #F1F5F9;
-        padding-bottom: 6px;
+        color: #8891A1;
+        margin-bottom: 12px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        padding-bottom: 8px;
+        line-height: 1.45;
     }
 
     /* KPI Scorecards */
     .kpi-title {
-        color: #64748B;
+        color: #8891A1;
         font-size: 11px;
         font-weight: 600;
         text-transform: uppercase;
-        letter-spacing: 0.5px;
+        letter-spacing: 0.06em;
+        font-family: "IBM Plex Mono", monospace;
     }
     .kpi-val {
-        font-size: 26px;
+        font-size: 28px;
         font-weight: 700;
-        color: #0F172A;
+        color: #E9EDF3;
         margin-top: 4px;
+        font-family: "IBM Plex Sans", sans-serif;
     }
     .badge {
         font-size: 11px;
         font-weight: 600;
-        padding: 2px 8px;
+        padding: 3px 8px;
         border-radius: 4px;
         display: inline-block;
+        font-family: "IBM Plex Mono", monospace;
     }
-    .badge-c1 { background: #FEE2E2; color: #991B1B; border: 1px solid #FECACA; }
-    .badge-c2 { background: #FEF3C7; color: #92400E; border: 1px solid #FDE68A; }
-    .badge-c3 { background: #D1FAE5; color: #065F46; border: 1px solid #A7F3D0; }
+    .badge-c1 { background: rgba(239, 68, 68, 0.16); color: #F87171; border: 1px solid rgba(239, 68, 68, 0.35); }
+    .badge-c2 { background: rgba(245, 158, 11, 0.16); color: #FBBF24; border: 1px solid rgba(245, 158, 11, 0.35); }
+    .badge-c3 { background: rgba(16, 185, 129, 0.16); color: #34D399; border: 1px solid rgba(16, 185, 129, 0.35); }
 
-    /* STYLING TABEL KUSTOM PERSIS SEPERTI DI HTML MOCKUP */
+    /* STYLING TABEL KUSTOM TASTE SKILL DARK */
     .custom-table-container {
         width: 100%;
         overflow-y: auto;
-        max-height: 250px;
-        border-radius: 6px;
-        border: 1px solid #E2E8F0;
+        max-height: 260px;
+        border-radius: 8px;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        background: #0E121A;
         margin-bottom: 8px;
     }
     .custom-table {
         width: 100%;
         border-collapse: collapse;
-        font-size: 12px;
+        font-size: 12.5px;
         text-align: left;
     }
     .custom-table th {
-        background-color: #F8FAFC;
-        color: #475569;
-        font-weight: 700;
+        background-color: #161C27;
+        color: #8891A1;
+        font-weight: 600;
         font-size: 11px;
         text-transform: uppercase;
-        letter-spacing: 0.5px;
-        padding: 8px 10px;
+        letter-spacing: 0.06em;
+        padding: 10px 12px;
         position: sticky;
         top: 0;
         z-index: 1;
-        border-bottom: 1px solid #E2E8F0;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        font-family: "IBM Plex Mono", monospace;
     }
     .custom-table td {
-        padding: 8px 10px;
-        border-bottom: 1px solid #F8FAFC;
-        color: #334155;
+        padding: 9px 12px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+        color: #E9EDF3;
     }
     .custom-table tr:hover {
-        background-color: #F8FAFC;
+        background-color: rgba(255, 255, 255, 0.03);
     }
     .tag-cluster {
         font-size: 11px;
@@ -128,10 +155,11 @@ st.markdown("""
         border-radius: 4px;
         display: inline-block;
         text-align: center;
+        font-family: "IBM Plex Mono", monospace;
     }
-    .tag-c1 { background: #FEE2E2; color: #991B1B; border: 1px solid #FECACA; }
-    .tag-c2 { background: #FEF3C7; color: #92400E; border: 1px solid #FDE68A; }
-    .tag-c3 { background: #D1FAE5; color: #065F46; border: 1px solid #A7F3D0; }
+    .tag-c1 { background: rgba(239, 68, 68, 0.15); color: #F87171; border: 1px solid rgba(239, 68, 68, 0.35); }
+    .tag-c2 { background: rgba(245, 158, 11, 0.15); color: #FBBF24; border: 1px solid rgba(245, 158, 11, 0.35); }
+    .tag-c3 { background: rgba(16, 185, 129, 0.15); color: #34D399; border: 1px solid rgba(16, 185, 129, 0.35); }
 </style>
 """, unsafe_allow_html=True)
 
@@ -173,23 +201,24 @@ def load_data():
 df_clean, df_city = load_data()
 
 # -----------------------------------------------------------------------------
-# 3. TOP NAVBAR (HEADER & FILTER DALAM SATU BARIS)
+# 3. TOP NAVBAR (ATMOSPHERIC OBSERVATORY CONSOLE)
 # -----------------------------------------------------------------------------
 col_nav_title, col_nav_filter = st.columns([7, 3])
 
 with col_nav_title:
     st.markdown("""
-    <div style="margin-bottom: 6px;">
-        <div style="display: flex; align-items: center; gap: 8px;">
-            <span style="font-size: 18px; font-weight: 700; color: #0F172A; letter-spacing: -0.3px;">
+    <div style="margin-bottom: 8px;">
+        <div style="display: flex; align-items: center; gap: 10px;">
+            <span style="font-size: 19px; font-weight: 700; color: #E9EDF3; letter-spacing: -0.3px;">
                 Regional Asia Air Quality & Meteorological Observatory
             </span>
-            <span style="font-size: 11px; font-weight: 600; background: #F1F5F9; color: #475569; padding: 2px 8px; border-radius: 4px; border: 1px solid #E2E8F0;">
-                2023–2026 Analysis
+            <span style="font-size: 11px; font-weight: 600; background: rgba(90, 185, 252, 0.12); color: #5AB9FC; padding: 2px 8px; border-radius: 4px; border: 1px solid rgba(90, 185, 252, 0.3); font-family: 'IBM Plex Mono', monospace;">
+                2023–2026 Telemetry
             </span>
+            <span style="font-size: 10px; color: #34D399; font-family: 'IBM Plex Mono', monospace;">● 18 STATIONS ACTIVE</span>
         </div>
-        <div style="font-size: 12px; color: #64748B; margin-top: 2px;">
-            Spatiotemporal Atmospheric Dynamics & K-Means Cluster Profiling (18 Metropolitan Cities)
+        <div style="font-size: 12px; color: #8891A1; margin-top: 2px;">
+            Spatiotemporal Atmospheric Dynamics & K-Means Cluster Profiling (18 Asian Metropolitan Centers)
         </div>
     </div>
     """, unsafe_allow_html=True)
@@ -207,7 +236,7 @@ else:
     filtered_clean = df_clean[df_clean['cluster_label'] == selected_cluster]
 
 # -----------------------------------------------------------------------------
-# 4. KARTU METRIK UTAMA (4 KPI SCORECARDS DENGAN BORDER)
+# 4. KARTU METRIK UTAMA (4 KPI SCORECARDS TASTE SKILL)
 # -----------------------------------------------------------------------------
 k1, k2, k3, k4 = st.columns(4)
 
@@ -222,7 +251,7 @@ with k1:
             <span class="kpi-val">{avg_aqi:.1f}</span>
             <span class="badge {status_badge}">{status_text}</span>
         </div>
-        <div style="font-size: 11px; color: #64748B; margin-top: 6px;">Ambang batas acuan WHO: ≤ 50</div>
+        <div style="font-size: 11px; color: #8891A1; margin-top: 6px;">Ambang batas acuan WHO: ≤ 50</div>
         """, unsafe_allow_html=True)
 
 with k2:
@@ -231,10 +260,10 @@ with k2:
         st.markdown(f"""
         <div class="kpi-title">Kota Konsentrasi Tertinggi</div>
         <div style="display: flex; align-items: baseline; gap: 8px; margin-top: 4px;">
-            <span class="kpi-val" style="color: #BE123C;">{top_c['city_name']}</span>
-            <span style="font-size: 13px; font-weight: 600; color: #475569;">{top_c['us_aqi_daily_max']} AQI</span>
+            <span class="kpi-val" style="color: #F87171;">{top_c['city_name']}</span>
+            <span style="font-size: 13px; font-weight: 600; color: #8891A1;">{top_c['us_aqi_daily_max']} AQI</span>
         </div>
-        <div style="font-size: 11px; color: #64748B; margin-top: 6px;">Klaster 1: Episode polusi kritis musiman</div>
+        <div style="font-size: 11px; color: #8891A1; margin-top: 6px;">Klaster 1: Episode polusi kritis musiman</div>
         """, unsafe_allow_html=True)
 
 with k3:
@@ -243,10 +272,10 @@ with k3:
         st.markdown(f"""
         <div class="kpi-title">Kota Kualitas Udara Terbaik</div>
         <div style="display: flex; align-items: baseline; gap: 8px; margin-top: 4px;">
-            <span class="kpi-val" style="color: #047857;">{clean_c['city_name']}</span>
-            <span style="font-size: 13px; font-weight: 600; color: #475569;">{clean_c['us_aqi_daily_max']} AQI</span>
+            <span class="kpi-val" style="color: #34D399;">{clean_c['city_name']}</span>
+            <span style="font-size: 13px; font-weight: 600; color: #8891A1;">{clean_c['us_aqi_daily_max']} AQI</span>
         </div>
-        <div style="font-size: 11px; color: #64748B; margin-top: 6px;">Didukung sirkulasi angin maritim & presipitasi</div>
+        <div style="font-size: 11px; color: #8891A1; margin-top: 6px;">Didukung sirkulasi angin maritim & presipitasi</div>
         """, unsafe_allow_html=True)
 
 with k4:
@@ -254,28 +283,28 @@ with k4:
         st.markdown(f"""
         <div class="kpi-title">Volume Rekaman Teranalisis</div>
         <div style="display: flex; align-items: baseline; gap: 8px; margin-top: 4px;">
-            <span class="kpi-val">{len(filtered_clean):,}</span>
-            <span style="font-size: 12px; color: #64748B;">Hari Observasi</span>
+            <span class="kpi-val" style="color: #5AB9FC;">{len(filtered_clean):,}</span>
+            <span style="font-size: 12px; color: #8891A1;">Hari Observasi</span>
         </div>
-        <div style="font-size: 11px; color: #047857; margin-top: 6px; font-weight: 600;">100% Lengkap (0 Missing Values)</div>
+        <div style="font-size: 11px; color: #34D399; margin-top: 6px; font-weight: 600;">100% Lengkap (0 Missing Values)</div>
         """, unsafe_allow_html=True)
 
 st.markdown("<div style='margin-bottom: 8px;'></div>", unsafe_allow_html=True)
 
 # -----------------------------------------------------------------------------
-# 5. TATA LETAK DIAGRAM (KOLOM KIRI & KANAN SEIMBANG)
+# 5. TATA LETAK DIAGRAM (PLOTLY DENGAN TEMA TASTE SKILL DARK)
 # -----------------------------------------------------------------------------
 col_left, col_right = st.columns([5, 7])
 
 # --- KOLOM KIRI ---
 with col_left:
-    # KOTAK 1: PERINGKAT KOTA (DENGAN CUSTOM HOVER PERSIS HTML & FITUR ZOOM BAR AKTIF)
+    # KOTAK 1: PERINGKAT KOTA
     with st.container(border=True):
         col_hdr_left, col_hdr_right = st.columns([7, 3])
         with col_hdr_left:
             st.markdown("""
             <div class="card-title">Peringkat Kualitas Udara Perkotaan</div>
-            <div class="card-desc">Evaluasi harian kota-kota Asia (2023–2026) vs ambang batas US EPA (Drag pada bar untuk zoom)</div>
+            <div class="card-desc">Evaluasi harian kota-kota Asia (2023–2026) vs ambang batas US EPA (Drag bar untuk zoom)</div>
             """, unsafe_allow_html=True)
         with col_hdr_right:
             mode_warna = st.selectbox("Skema Warna:", ["Standar Mutu AQI", "Klaster K-Means"], label_visibility="collapsed")
@@ -284,7 +313,7 @@ with col_left:
 
         if mode_warna == "Standar Mutu AQI":
             df_sorted['kategori_warna'] = df_sorted['us_aqi_daily_max'].apply(
-                lambda x: '#DC2626' if x >= 150 else '#D97706' if x >= 100 else '#059669'
+                lambda x: '#EF4444' if x >= 150 else '#F59E0B' if x >= 100 else '#10B981'
             )
             fig_bar = px.bar(
                 df_sorted, x='us_aqi_daily_max', y='city_name', orientation='h', text_auto='.1f',
@@ -292,16 +321,15 @@ with col_left:
                 custom_data=['country_or_region', 'cluster_label', 'pm2_5_mean_ug_m3', 'pm10_mean_ug_m3', 'wind_speed_10m_max_kmh']
             )
         else:
-            color_cluster_map = {'Klaster 1: Risiko Kritis': '#E11D48', 'Klaster 2: Risiko Sedang (Waspada)': '#D97706', 'Klaster 3: Relatif Aman': '#0D9488'}
+            color_cluster_map = {'Klaster 1: Risiko Kritis': '#EF4444', 'Klaster 2: Risiko Sedang (Waspada)': '#F59E0B', 'Klaster 3: Relatif Aman': '#10B981'}
             fig_bar = px.bar(
                 df_sorted, x='us_aqi_daily_max', y='city_name', orientation='h', text_auto='.1f',
                 color='cluster_label', color_discrete_map=color_cluster_map,
                 custom_data=['country_or_region', 'cluster_label', 'pm2_5_mean_ug_m3', 'pm10_mean_ug_m3', 'wind_speed_10m_max_kmh']
             )
 
-        # Custom Tooltip Template: Format persis seperti di HTML
         fig_bar.update_traces(
-            hovertemplate="<b style='font-size:13px;'>%{y} (%{customdata[0]})</b><br>" +
+            hovertemplate="<b style='font-size:13px; color:#5AB9FC;'>%{y} (%{customdata[0]})</b><br>" +
                           "US AQI: <b>%{x:.1f}</b><br>" +
                           "Status: %{customdata[1]}<br>" +
                           "PM2.5: %{customdata[2]} µg/m³<br>" +
@@ -309,23 +337,23 @@ with col_left:
                           "Angin: %{customdata[4]} km/h<extra></extra>"
         )
 
-        # Garis Batas Ambang EPA
-        fig_bar.add_vline(x=100, line_dash="dash", line_color="#D97706", line_width=1.2)
-        fig_bar.add_vline(x=150, line_dash="dash", line_color="#DC2626", line_width=1.2)
+        fig_bar.add_vline(x=100, line_dash="dash", line_color="#F59E0B", line_width=1.2)
+        fig_bar.add_vline(x=150, line_dash="dash", line_color="#EF4444", line_width=1.2)
         fig_bar.update_layout(
             height=510,
             margin=dict(l=10, r=20, t=10, b=10),
             showlegend=False,
+            font=dict(family="IBM Plex Sans", color="#E9EDF3"),
             hoverlabel=dict(
-                bgcolor="#0F172A",
+                bgcolor="#0A0D14",
                 font_size=12,
                 font_color="#FFFFFF",
-                bordercolor="#334155"
+                bordercolor="#5AB9FC"
             ),
-            paper_bgcolor='rgba(0,0,0,0)',
-            plot_bgcolor='rgba(0,0,0,0)',
-            xaxis=dict(gridcolor='#F1F5F9', color='#64748B', title="Rata-Rata Nilai US AQI", fixedrange=False),
-            yaxis=dict(color='#334155', title="", fixedrange=False)
+            paper_bgcolor='rgba(19, 24, 36, 1)',
+            plot_bgcolor='rgba(19, 24, 36, 1)',
+            xaxis=dict(gridcolor='rgba(255, 255, 255, 0.06)', color='#8891A1', title="Rata-Rata Nilai US AQI", fixedrange=False),
+            yaxis=dict(color='#E9EDF3', title="", fixedrange=False)
         )
         
         st.plotly_chart(
@@ -334,25 +362,24 @@ with col_left:
             config={'displayModeBar': True, 'modeBarButtonsToAdd': ['zoom2d', 'pan2d', 'zoomIn2d', 'zoomOut2d', 'resetScale2d']}
         )
 
-        # Legenda di Bawah Bar Chart
         if mode_warna == "Standar Mutu AQI":
             st.markdown("""
-            <div style="display: flex; justify-content: space-between; font-size: 11px; color: #64748B; border-top: 1px solid #F1F5F9; padding-top: 8px;">
-                <span><span style="color: #DC2626; font-weight: bold;">■</span> Tidak Sehat (>150)</span>
-                <span><span style="color: #D97706; font-weight: bold;">■</span> Sensitif / Waspada (100–150)</span>
-                <span><span style="color: #059669; font-weight: bold;">■</span> Sedang / Baik (<100)</span>
+            <div style="display: flex; justify-content: space-between; font-size: 11px; color: #8891A1; border-top: 1px solid rgba(255, 255, 255, 0.06); padding-top: 8px; font-family: 'IBM Plex Mono', monospace;">
+                <span><span style="color: #EF4444; font-weight: bold;">■</span> Tidak Sehat (>150)</span>
+                <span><span style="color: #F59E0B; font-weight: bold;">■</span> Sensitif / Waspada (100–150)</span>
+                <span><span style="color: #10B981; font-weight: bold;">■</span> Sedang / Baik (<100)</span>
             </div>
             """, unsafe_allow_html=True)
         else:
             st.markdown("""
-            <div style="display: flex; justify-content: space-between; font-size: 11px; color: #64748B; border-top: 1px solid #F1F5F9; padding-top: 8px;">
-                <span><span style="color: #E11D48; font-weight: bold;">■</span> Klaster 1: Kritis</span>
-                <span><span style="color: #D97706; font-weight: bold;">■</span> Klaster 2: Waspada</span>
-                <span><span style="color: #0D9488; font-weight: bold;">■</span> Klaster 3: Relatif Aman</span>
+            <div style="display: flex; justify-content: space-between; font-size: 11px; color: #8891A1; border-top: 1px solid rgba(255, 255, 255, 0.06); padding-top: 8px; font-family: 'IBM Plex Mono', monospace;">
+                <span><span style="color: #EF4444; font-weight: bold;">■</span> Klaster 1: Kritis</span>
+                <span><span style="color: #F59E0B; font-weight: bold;">■</span> Klaster 2: Waspada</span>
+                <span><span style="color: #10B981; font-weight: bold;">■</span> Klaster 3: Relatif Aman</span>
             </div>
             """, unsafe_allow_html=True)
 
-    # KOTAK 2: PROFIL KARAKTERISTIK KLASTER K-MEANS (PERSIS TABEL HTML MOCKUP)
+    # KOTAK 2: PROFIL KARAKTERISTIK KLASTER K-MEANS
     with st.container(border=True):
         st.markdown("""
         <div class="card-title">PROFIL KARAKTERISTIK KLASTER K-MEANS (K = 3)</div>
@@ -364,37 +391,37 @@ with col_left:
             <table class="custom-table" style="margin-bottom: 8px;">
                 <thead>
                     <tr>
-                        <th style="color: #1E293B;">Klaster</th>
-                        <th style="text-align: right; color: #1E293B;">AQI</th>
-                        <th style="text-align: right; color: #1E293B;">PM2.5</th>
-                        <th style="text-align: right; color: #1E293B;">PM10</th>
-                        <th style="text-align: right; color: #1E293B;">Angin</th>
-                        <th style="text-align: right; color: #1E293B;">Hujan</th>
+                        <th style="color: #E9EDF3;">Klaster</th>
+                        <th style="text-align: right; color: #E9EDF3;">AQI</th>
+                        <th style="text-align: right; color: #E9EDF3;">PM2.5</th>
+                        <th style="text-align: right; color: #E9EDF3;">PM10</th>
+                        <th style="text-align: right; color: #E9EDF3;">Angin</th>
+                        <th style="text-align: right; color: #E9EDF3;">Hujan</th>
                     </tr>
                 </thead>
                 <tbody>
                     <tr>
-                        <td style="font-weight: 700; color: #991B1B;">Klaster 1 (3 Kota)</td>
-                        <td style="text-align: right; font-weight: 700; color: #991B1B;">180.3</td>
+                        <td style="font-weight: 700; color: #F87171;">Klaster 1 (3 Kota)</td>
+                        <td style="text-align: right; font-weight: 700; color: #F87171;">180.3</td>
                         <td style="text-align: right;">73.1</td>
                         <td style="text-align: right;">118.3</td>
                         <td style="text-align: right;">14.0</td>
                         <td style="text-align: right;">3.6</td>
                     </tr>
                     <tr>
-                        <td style="font-weight: 700; color: #B45309;">Klaster 2 (9 Kota)</td>
-                        <td style="text-align: right; font-weight: 700; color: #B45309;">116.1</td>
+                        <td style="font-weight: 700; color: #FBBF24;">Klaster 2 (9 Kota)</td>
+                        <td style="text-align: right; font-weight: 700; color: #FBBF24;">116.1</td>
                         <td style="text-align: right;">32.6</td>
                         <td style="text-align: right;">43.8</td>
                         <td style="text-align: right;">14.9</td>
-                        <td style="text-align: right;">6.1</td>
+                        <td style="text-align: right; color: #5AB9FC; font-weight: 700;">6.1</td>
                     </tr>
                     <tr>
-                        <td style="font-weight: 700; color: #0F766E;">Klaster 3 (6 Kota)</td>
-                        <td style="text-align: right; font-weight: 700; color: #0F766E;">112.1</td>
+                        <td style="font-weight: 700; color: #34D399;">Klaster 3 (6 Kota)</td>
+                        <td style="text-align: right; font-weight: 700; color: #34D399;">112.1</td>
                         <td style="text-align: right;">35.9</td>
                         <td style="text-align: right;">46.5</td>
-                        <td style="text-align: right; font-weight: 700; color: #0F766E;">17.0</td>
+                        <td style="text-align: right; font-weight: 700; color: #5AB9FC;">17.0</td>
                         <td style="text-align: right;">4.3</td>
                     </tr>
                 </tbody>
@@ -403,15 +430,15 @@ with col_left:
         """, unsafe_allow_html=True)
 
         st.markdown("""
-                <div style="font-size: 11.5px; color: #475569; line-height: 1.55; margin-top: 10px; border-top: 1px solid #F1F5F9; padding-top: 8px;">
-                    <div style="font-weight: 700; color: #0F172A; margin-bottom: 4px;">Interpretasi & Temuan Kunci Segmentasi Klaster:</div>
-                    <ul style="margin: 0; padding-left: 16px; margin-bottom: 2px;">
-                        <li><b style="color: #991B1B;">Rezim Polusi Kritis (Klaster 1):</b> New Delhi, Beijing, dan Jakarta menghadapi krisis partikulat ganda (PM2.5: 73.1 & PM10: 118.3 µg/m³) yang diperparah kecepatan angin lambat (14.0 km/h) serta fenomena inversi suhu saat musim dingin.</li>
-                        <li><b style="color: #B45309;">Rezim Tropis & Deposisi Basah (Klaster 2):</b> Kota-kota ekuator Asia Tenggara dan Asia Selatan menunjukkan tingkat presipitasi tertinggi (6.1 mm) yang berfungsi sebagai mekanisme pencucian alami (<i>wet deposition</i>), menjaga AQI moderat meski aktivitas industri dan transportasi padat.</li>
-                        <li><b style="color: #0F766E;">Rezim Sirkulasi Maritim (Klaster 3):</b> Kota pesisir Asia Timur mempertahankan kualitas udara relatif aman berkat ventilasi angin oseanik terkuat (17.0 km/h) yang secara efektif membilas akumulasi polutan dari wilayah daratan perkotaan.</li>
-                    </ul>
-                </div>
-                """, unsafe_allow_html=True)
+        <div style="font-size: 12px; color: #E9EDF3; line-height: 1.6; margin-top: 10px; border-top: 1px solid rgba(255, 255, 255, 0.06); padding-top: 8px;">
+            <div style="font-weight: 700; color: #5AB9FC; margin-bottom: 4px; font-family: 'IBM Plex Mono', monospace;">INTERPRETASI & TEMUAN KUNCI SEGMENTASI:</div>
+            <ul style="margin: 0; padding-left: 16px; color: #CBD5E1;">
+                <li><b style="color: #F87171;">Rezim Polusi Kritis (Klaster 1):</b> New Delhi, Beijing, dan Jakarta menghadapi krisis partikulat ganda (PM2.5: 73.1 & PM10: 118.3 µg/m³) akibat kecepatan angin lambat (14.0 km/h) serta fenomena inversi termal musim dingin.</li>
+                <li><b style="color: #FBBF24;">Rezim Tropis & Deposisi Basah (Klaster 2):</b> Kota-kota ekuator Asia Tenggara menunjukkan tingkat presipitasi tertinggi (6.1 mm) yang berfungsi sebagai mekanisme pencucian alami (<i>wet deposition</i>), menjaga AQI moderat.</li>
+                <li><b style="color: #34D399;">Rezim Sirkulasi Maritim (Klaster 3):</b> Kota pesisir Asia Timur mempertahankan kualitas udara relatif aman berkat ventilasi angin oseanik terkuat (17.0 km/h) yang secara efektif membilas akumulasi polutan daratan.</li>
+            </ul>
+        </div>
+        """, unsafe_allow_html=True)
         
 # --- KOLOM KANAN ---
 with col_right:
@@ -423,7 +450,7 @@ with col_right:
                 <div class="card-title">Dinamika Tren Musiman US AQI Bulanan (2023–2026)</div>
                 <div class="card-desc">Fluktuasi siklikal: lonjakan episode musim dingin (inversi suhu) dan penurunan pada musim hujan</div>
             </div>
-            <span style="font-size: 11px; font-weight: 600; background: #FFF1F2; color: #BE123C; padding: 2px 8px; border-radius: 4px; border: 1px solid #FECDD3;">
+            <span style="font-size: 11px; font-weight: 600; background: rgba(239, 68, 68, 0.15); color: #F87171; padding: 2px 8px; border-radius: 4px; border: 1px solid rgba(239, 68, 68, 0.35); font-family: 'IBM Plex Mono', monospace;">
                 Puncak: Q4 & Q1
             </span>
         </div>
@@ -432,19 +459,20 @@ with col_right:
         df_monthly = filtered_clean.groupby(['year_month', 'cluster_label'])['us_aqi_daily_max'].mean().reset_index()
         fig_line = px.line(
             df_monthly, x='year_month', y='us_aqi_daily_max', color='cluster_label',
-            color_discrete_map={'Klaster 1: Risiko Kritis': '#E11D48', 'Klaster 2: Risiko Sedang (Waspada)': '#D97706', 'Klaster 3: Relatif Aman': '#0D9488'},
+            color_discrete_map={'Klaster 1: Risiko Kritis': '#EF4444', 'Klaster 2: Risiko Sedang (Waspada)': '#F59E0B', 'Klaster 3: Relatif Aman': '#10B981'},
             labels={'year_month': 'Periode', 'us_aqi_daily_max': 'US AQI', 'cluster_label': ''}
         )
-        fig_line.add_hline(y=150, line_dash="dot", line_color="#DC2626")
+        fig_line.add_hline(y=150, line_dash="dot", line_color="#EF4444")
         fig_line.update_layout(
             height=260,
             margin=dict(l=10, r=10, t=10, b=20),
             hovermode="x unified",
-            paper_bgcolor='rgba(0,0,0,0)',
-            plot_bgcolor='rgba(0,0,0,0)',
-            legend=dict(orientation="h", y=1.2, x=0.5, xanchor="center", font=dict(size=10)),
-            xaxis=dict(gridcolor='#F1F5F9', color='#64748B'),
-            yaxis=dict(gridcolor='#F1F5F9', color='#64748B')
+            font=dict(family="IBM Plex Sans", color="#E9EDF3"),
+            paper_bgcolor='rgba(19, 24, 36, 1)',
+            plot_bgcolor='rgba(19, 24, 36, 1)',
+            legend=dict(orientation="h", y=1.2, x=0.5, xanchor="center", font=dict(size=10, color="#E9EDF3")),
+            xaxis=dict(gridcolor='rgba(255, 255, 255, 0.06)', color='#8891A1'),
+            yaxis=dict(gridcolor='rgba(255, 255, 255, 0.06)', color='#8891A1')
         )
         st.plotly_chart(fig_line, use_container_width=True)
 
@@ -463,13 +491,13 @@ with col_right:
 
             fig_scat = px.scatter(
                 filtered_city, x='pm2_5_mean_ug_m3', y='us_aqi_daily_max', color='cluster_label',
-                color_discrete_map={'Klaster 1: Risiko Kritis': '#E11D48', 'Klaster 2: Risiko Sedang (Waspada)': '#D97706', 'Klaster 3: Relatif Aman': '#0D9488'},
+                color_discrete_map={'Klaster 1: Risiko Kritis': '#EF4444', 'Klaster 2: Risiko Sedang (Waspada)': '#F59E0B', 'Klaster 3: Relatif Aman': '#10B981'},
                 size='pm10_mean_ug_m3', text='text_label',
                 custom_data=['country_or_region', 'city_name', 'cluster_label', 'pm10_mean_ug_m3']
             )
             fig_scat.update_traces(
                 textposition='top center',
-                hovertemplate="<b>%{customdata[1]} (%{customdata[0]})</b><br>" +
+                hovertemplate="<b style='color:#5AB9FC;'>%{customdata[1]} (%{customdata[0]})</b><br>" +
                               "AQI: %{y:.1f}<br>" +
                               "PM2.5: %{x:.1f} µg/m³<br>" +
                               "PM10: %{customdata[3]} µg/m³<extra></extra>"
@@ -478,11 +506,12 @@ with col_right:
                 height=260,
                 margin=dict(l=10, r=10, t=10, b=20),
                 showlegend=False,
-                hoverlabel=dict(bgcolor="#0F172A", font_size=12, font_color="#FFFFFF"),
-                paper_bgcolor='rgba(0,0,0,0)',
-                plot_bgcolor='rgba(0,0,0,0)',
-                xaxis=dict(gridcolor='#F1F5F9', color='#64748B', title="PM2.5 (µg/m³)"),
-                yaxis=dict(gridcolor='#F1F5F9', color='#64748B', title="US AQI")
+                font=dict(family="IBM Plex Sans", color="#E9EDF3"),
+                hoverlabel=dict(bgcolor="#0A0D14", font_size=12, font_color="#FFFFFF", bordercolor="#5AB9FC"),
+                paper_bgcolor='rgba(19, 24, 36, 1)',
+                plot_bgcolor='rgba(19, 24, 36, 1)',
+                xaxis=dict(gridcolor='rgba(255, 255, 255, 0.06)', color='#8891A1', title="PM2.5 (µg/m³)"),
+                yaxis=dict(gridcolor='rgba(255, 255, 255, 0.06)', color='#8891A1', title="US AQI")
             )
             st.plotly_chart(fig_scat, use_container_width=True)
 
@@ -495,13 +524,13 @@ with col_right:
 
             fig_wind = px.scatter(
                 filtered_city, x='wind_speed_10m_max_kmh', y='us_aqi_daily_max', color='cluster_label',
-                color_discrete_map={'Klaster 1: Risiko Kritis': '#E11D48', 'Klaster 2: Risiko Sedang (Waspada)': '#D97706', 'Klaster 3: Relatif Aman': '#0D9488'},
+                color_discrete_map={'Klaster 1: Risiko Kritis': '#EF4444', 'Klaster 2: Risiko Sedang (Waspada)': '#F59E0B', 'Klaster 3: Relatif Aman': '#10B981'},
                 text='text_label',
                 custom_data=['country_or_region', 'city_name', 'cluster_label']
             )
             fig_wind.update_traces(
                 textposition='top right',
-                hovertemplate="<b>%{customdata[1]} (%{customdata[0]})</b><br>" +
+                hovertemplate="<b style='color:#5AB9FC;'>%{customdata[1]} (%{customdata[0]})</b><br>" +
                               "AQI: %{y:.1f}<br>" +
                               "Kecepatan Angin: %{x:.1f} km/h<extra></extra>"
             )
@@ -509,15 +538,16 @@ with col_right:
                 height=260,
                 margin=dict(l=10, r=10, t=10, b=20),
                 showlegend=False,
-                hoverlabel=dict(bgcolor="#0F172A", font_size=12, font_color="#FFFFFF"),
-                paper_bgcolor='rgba(0,0,0,0)',
-                plot_bgcolor='rgba(0,0,0,0)',
-                xaxis=dict(gridcolor='#F1F5F9', color='#64748B', title="Kecepatan Angin (km/h)"),
-                yaxis=dict(gridcolor='#F1F5F9', color='#64748B', title="US AQI")
+                font=dict(family="IBM Plex Sans", color="#E9EDF3"),
+                hoverlabel=dict(bgcolor="#0A0D14", font_size=12, font_color="#FFFFFF", bordercolor="#5AB9FC"),
+                paper_bgcolor='rgba(19, 24, 36, 1)',
+                plot_bgcolor='rgba(19, 24, 36, 1)',
+                xaxis=dict(gridcolor='rgba(255, 255, 255, 0.06)', color='#8891A1', title="Kecepatan Angin (km/h)"),
+                yaxis=dict(gridcolor='rgba(255, 255, 255, 0.06)', color='#8891A1', title="US AQI")
             )
             st.plotly_chart(fig_wind, use_container_width=True)
 
-    # KOTAK 4: RINGKASAN DATA AGREGAT (PERSIS GAMBAR 2 DENGAN HTML CLEAN)
+    # KOTAK 4: RINGKASAN DATA AGREGAT
     with st.container(border=True):
         col_t_title, col_t_search = st.columns([6, 4])
         with col_t_title:
@@ -533,17 +563,16 @@ with col_right:
                 df_display['country_or_region'].str.contains(search_query, case=False, na=False)
             ]
 
-        # Bangun baris HTML dalam satu baris (tanpa leading spaces/indentasi Markdown)
         rows_list = []
         for _, row in df_display.iterrows():
             c_tag = "tag-c1" if "Kritis" in row['cluster_label'] else "tag-c2" if "Waspada" in row['cluster_label'] else "tag-c3"
             c_short = "Risiko Kritis" if "Kritis" in row['cluster_label'] else "Risiko Sedang" if "Waspada" in row['cluster_label'] else "Relatif Aman"
-            aqi_color = "#991B1B" if row['us_aqi_daily_max'] >= 150 else "#B45309" if row['us_aqi_daily_max'] >= 100 else "#065F46"
+            aqi_color = "#F87171" if row['us_aqi_daily_max'] >= 150 else "#FBBF24" if row['us_aqi_daily_max'] >= 100 else "#34D399"
             
             row_html = (
                 f"<tr>"
-                f"<td style='font-weight:700; color:#0F172A;'>{row['city_name']}</td>"
-                f"<td style='color:#64748B;'>{row['country_or_region']}</td>"
+                f"<td style='font-weight:700; color:#E9EDF3;'>{row['city_name']}</td>"
+                f"<td style='color:#8891A1;'>{row['country_or_region']}</td>"
                 f"<td><span class='tag-cluster {c_tag}'>{c_short}</span></td>"
                 f"<td style='font-weight:700; color:{aqi_color}; text-align:right;'>{row['us_aqi_daily_max']:.1f}</td>"
                 f"<td style='text-align:right;'>{row['pm2_5_mean_ug_m3']:.1f}</td>"
