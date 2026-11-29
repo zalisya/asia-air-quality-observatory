@@ -89,9 +89,10 @@ st.markdown("""
     .custom-table-container {
         width: 100%;
         overflow-y: auto;
-        max-height: 280px;
+        max-height: 250px;
         border-radius: 6px;
-        border: 1px solid #F1F5F9;
+        border: 1px solid #E2E8F0;
+        margin-bottom: 8px;
     }
     .custom-table {
         width: 100%;
@@ -571,3 +572,4 @@ with col_right:
         )
 
         st.markdown(full_table_html, unsafe_allow_html=True)
+        st.markdown("<div style='height: 12px;'></div>", unsafe_allow_html=True)
